@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ald 2 · key layout</title>
+<style>
+/* Visual style based on VoltAgent awesome-design-md, design-md/apple/DESIGN.md */
+:root{--primary:#0066cc;--focus:#0071e3;--on-dark:#2997ff;--ink:#1d1d1f;--muted:#6e6e73;--hairline:#e0e0e0;--parchment:#f5f5f7;--tile:#272729;--led:#fff;
+ font:400 17px/1.47 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.374px;color:var(--ink);background:var(--parchment)}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+[hidden]{display:none!important}
+button,select,input{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;transition:transform .12s}
+button:active{transform:scale(.95)}
+:is(button,select,input):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+small{font-size:14px;line-height:1.43;letter-spacing:-.224px;color:var(--muted)}
+.pill{border-radius:9999px;padding:8px 18px;min-height:36px;font-size:14px;letter-spacing:-.224px;color:var(--primary);white-space:nowrap}
+.pill.ghost{border:1px solid var(--primary)}
+.pill.main{background:var(--primary);color:#fff}
+.pill:disabled{opacity:.42;cursor:default}
+nav{position:sticky;top:0;z-index:2;background:#f5f5f7cc;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid #00000014}
+nav>div{max-width:1080px;min-height:52px;margin:auto;padding:7px 24px;display:flex;align-items:center;gap:8px}
+nav strong{font-size:21px;line-height:1.19;letter-spacing:.231px;font-weight:600;margin-right:8px;white-space:nowrap}
+#draftState{flex:1;min-width:0}
+.hero{background:var(--tile);color:#fff}
+.hero>div{max-width:1080px;margin:auto;padding:40px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+h1{font-size:56px;line-height:1.07;letter-spacing:-.28px;font-weight:600}
+.lead{font-size:21px;line-height:1.38;letter-spacing:0;color:#ccc;margin:14px 0 26px}
+#stockTabs{display:flex;flex-wrap:wrap;gap:10px}
+#stockTabs button{display:flex;align-items:center;gap:9px;min-height:44px;padding:10px 18px;border-radius:9999px;border:2px solid #ffffff3d;font-size:14px;letter-spacing:-.224px}
+#stockTabs button::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--page)}
+#stockTabs button[aria-pressed=true]{border-color:var(--on-dark);font-weight:600}
+.pad{display:block;width:100%;max-width:470px;margin:auto;overflow:visible;filter:drop-shadow(3px 5px 30px #00000038)}
+.pad [role=button]{cursor:pointer;outline:none}
+.cap{transition:transform 90ms}
+.pad .cap:active{transform:translateY(24px)}
+.tint{fill:var(--on-dark);fill-opacity:0;stroke:var(--on-dark);stroke-width:7;stroke-opacity:0}
+.pad [role=button]:is(:hover,:focus-visible) .tint{stroke-opacity:1;fill-opacity:.1}
+#underlights{pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#underlights>g{stroke:var(--cap);opacity:0}
+#capLights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.lightCard{display:grid;gap:14px;align-content:start}
+.lightCard h3{margin:0;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.lightCard label{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;min-height:44px;font-size:14px;letter-spacing:-.224px;color:var(--muted)}
+.lightCard select{height:44px;width:100%;padding:0 18px;border:1px solid #00000029;border-radius:9999px;background:#fff;color:var(--ink)}
+.lightCard input[type=color]{width:64px;height:44px;padding:4px;border:1px solid #00000029;border-radius:8px;background:#fff;cursor:pointer}
+.lightCard input[type=range]{width:100%;accent-color:var(--primary)}
+.second{margin-top:48px}
+#lights use{opacity:0}
+#lights .lit{opacity:1}
+main{max-width:1080px;margin:auto;padding:40px 24px 64px}
+.heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:17px}
+h2{font-size:34px;line-height:1.2;letter-spacing:-.374px;font-weight:600}
+.card{background:#fff;border:1px solid var(--hairline);border-radius:18px;padding:24px}
+#grid24{display:grid;grid-template-columns:92px repeat(4,minmax(0,1fr));gap:10px;align-items:center}
+#grid24 small{padding-left:18px}
+#grid24 button{min-height:44px;border-radius:9999px;font-size:14px;letter-spacing:-.224px}
+#grid24 .pos{border:2px solid transparent;text-align:left;padding:8px 12px}
+#grid24 .pos::before{content:"Light "}
+#grid24 .pos[aria-pressed=true]{font-weight:600;border-color:var(--focus);text-align:center;padding:8px}
+#grid24 .assign{border:1px solid var(--hairline);background:#fff;padding:10px 17px;text-align:left;font-weight:600;min-width:0}
+#grid24 .assign span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grid24 .empty{color:var(--muted);font-weight:400}
+.foot{margin-top:17px}
+.foot small{display:block}
+dialog{width:min(460px,94%);border:0;border-radius:18px;padding:28px;color:inherit}
+dialog::backdrop{background:#0000007a}
+dialog h2{font-size:21px;letter-spacing:.231px}
+dialog label{display:block;font-size:14px;letter-spacing:-.224px;margin-top:18px;color:var(--muted)}
+dialog :is(select,input){display:block;width:100%;height:44px;margin-top:6px;padding:0 18px;border:1px solid #00000029;border-radius:9999px;background:#fff;color:var(--ink);font-size:17px}
+#mods{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#mods button{min-height:44px;padding:8px 16px;border-radius:9999px;border:2px solid var(--hairline);font-size:14px;letter-spacing:-.224px}
+#mods button[aria-pressed=true]{border-color:var(--focus);font-weight:600}
+#hint{display:block;min-height:20px;margin:12px 0;color:#b3261e}
+.actions{display:flex;gap:8px}
+#confirmSave :is(p,small){display:block;margin-top:12px}#confirmSave .actions{margin-top:20px}
+.actions #clear{margin-right:auto;padding-left:0}
+#dock{position:fixed;z-index:1;top:76px;left:max(24px,calc((100vw - 1400px)/2 + 24px));width:300px;padding:20px 18px;border-radius:18px;background:var(--tile);color:#fff;
+ visibility:hidden;opacity:0;transform:translateX(-24px);transition:opacity .25s,transform .25s}
+.docked #dock{visibility:visible;opacity:1;transform:none}
+#dock strong{display:block;font-size:21px;line-height:1.19;letter-spacing:.231px;font-weight:600;margin-bottom:14px}
+#dock #stockTabs{gap:6px;margin-top:16px;justify-content:space-between}
+#dock #stockTabs button{padding:8px 11px;gap:7px}
+main{transition:padding-left .25s}
+.docked nav>div{max-width:1400px}
+.docked main{max-width:1400px;padding-left:356px}
+#grid24 .assign,.lightCard{scroll-margin:76px 0 24px}
+#grid24 .assign.picked{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus);background:#e8f2fd}
+.lightCard.picked{border-color:var(--focus)}
+@media(max-width:833px){
+ .hero>div{grid-template-columns:minmax(0,1fr);padding:40px 20px;gap:24px;text-align:center}
+ #stockTabs{justify-content:center}.pad{max-width:330px}h1{font-size:40px}.lead{font-size:17px}
+ nav>div{flex-wrap:wrap;padding:7px 14px}#draftState{flex:1 1 40%}
+ main{padding:32px 14px 48px}.card{padding:14px}
+ #capLights{grid-template-columns:minmax(0,1fr)}
+ #grid24{grid-template-columns:36px repeat(4,minmax(0,1fr));gap:6px}
+ #grid24 .pos,#grid24 .pos[aria-pressed=true]{padding:4px;text-align:center}#grid24 .pos::before{content:""}
+ #grid24 small{padding-left:4px;font-size:12px}
+ #grid24 .assign{padding:6px 8px;border-radius:8px;font-size:12px}
+ #grid24 .assign span{white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:480px){h1{font-size:34px}h2{font-size:28px}nav .pill{padding:8px 13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
+</style>
+<nav aria-label="Layout file"><div><strong>Ald 2</strong><small id="draftState" role="status"></small>
+ <input id="importFile" type="file" accept=".json" hidden><button class="pill" id="importLayout">Import</button>
+ <button class="pill" id="exportLayout">Export</button>
+ <button class="pill ghost" id="saveLayout">Save in this browser</button><button class="pill" id="loadDevice" hidden>Load from Ald 2</button><button class="pill main" id="device">Connect</button></div></nav>
+<section class="hero"><div>
+ <div><h1>Two keys.<br>48 actions.</h1>
+ <p class="lead">Give every key a tap and a hold. Your actions live on the Ald 2 itself, with no extra app.</p>
+ <div id="stockTabs" role="group" aria-label="Page"></div></div>
+ <svg class="pad" viewBox="110 0 1290 1040" role="group" aria-label="Two-key keypad with side power button and four indicators">
+ <defs>
+  <path id="leftShape" d="M239 339 Q267 125 405 58 Q501 13 656 65 Q754 94 790 204 Q699 286 649 418 L606 452 Q582 470 538 456 L258 365 Q236 360 239 339Z"/>
+  <path id="rightShape" d="M641 467 Q677 298 795 200 Q883 122 1032 169 Q1198 199 1240 398 Q1246 423 1223 439 L1059 586 Q1026 617 962 599 L665 501 Q636 491 641 467Z"/>
+  <path id="powerShape" d="M295 611 Q297 576 326 585 L412 614 Q438 623 436 655 Q434 689 405 680 L319 651 Q293 643 295 611Z"/>
+  <clipPath id="caseClip"><path d="M238 340 Q268 120 402 57 Q500 11 656 63 Q760 99 791 202 Q888 122 1034 168 Q1200 197 1241 398 L1240 422 Q1352 451 1337 524 L1339 696 Q1340 735 1310 761 L1111 955 Q1058 1009 951 977 L193 692 Q151 678 153 631 L158 431 Q156 397 189 374Z"/></clipPath>
+  <clipPath id="lClip"><use href="#leftShape"/></clipPath>
+  <clipPath id="rClip"><use href="#rightShape"/></clipPath>
+  <image id="photo" href="Duo.png" width="1536" height="1024"/>
+  <radialGradient id="spill"><stop stop-color="var(--led)" stop-opacity=".94"/><stop offset=".39" stop-color="var(--led)" stop-opacity=".45"/><stop offset="1" stop-color="var(--led)" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lens"><stop stop-color="#fff"/><stop offset=".55" stop-color="var(--led)"/><stop offset="1" stop-color="var(--led)" stop-opacity=".85"/></radialGradient>
+  <g id="lamp">
+   <ellipse rx="63" ry="88" fill="url(#spill)"/>
+   <ellipse rx="15" ry="25" fill="url(#lens)" stroke="var(--led)" stroke-width="4"/>
+  </g>
+ </defs>
+ <use href="#photo" clip-path="url(#caseClip)"/>
+ <g id="underlights" clip-path="url(#caseClip)" aria-hidden="true">
+  <g>
+   <path id="farGlow" d="M288 393 L546 479 Q573 489 594 473 L642 433"/>
+   <use href="#farGlow" stroke-width="134" filter="blur(42px)"/>
+   <use href="#farGlow" stroke-width="56" filter="blur(12px)"/>
+   <use href="#farGlow" stroke="white" stroke-width="11" filter="blur(6px)"/>
+  </g>
+  <g>
+   <path id="nearGlow" d="M692 526 L975 623 Q1006 633 1037 607 L1182 476"/>
+   <use href="#nearGlow" stroke-width="134" filter="blur(42px)"/>
+   <use href="#nearGlow" stroke-width="56" filter="blur(12px)"/>
+   <use href="#nearGlow" stroke="white" stroke-width="11" filter="blur(6px)"/>
+  </g>
+ </g>
+ <g id="keys">
+  <g class="cap" tabindex="0" role="button"><title>Key 1</title><use href="#photo" clip-path="url(#lClip)"/><use href="#leftShape" class="tint"/></g>
+  <g class="cap" tabindex="0" role="button"><title>Key 2</title><use href="#photo" clip-path="url(#rClip)"/><use href="#rightShape" class="tint"/></g>
+ </g>
+ <g id="power" tabindex="0" role="button" aria-label="Side button, next slot">
+  <title>Side button · Next slot</title>
+  <rect x="260" y="566" width="214" height="143" fill="transparent"/>
+  <use href="#powerShape" class="tint"/>
+ </g>
+ <g id="lights" pointer-events="none">
+  <use href="#lamp" transform="translate(1170 787) rotate(20)"/>
+  <use href="#lamp" transform="translate(1216 747) rotate(20)"/>
+  <use href="#lamp" transform="translate(1260 708) rotate(20)"/>
+  <use href="#lamp" transform="translate(1302 668) rotate(20)"/>
+ </g>
+</svg>
+</div></section>
+<aside id="dock" aria-label="Keyboard"><strong id="dockTitle"></strong></aside>
+<main>
+ <div class="heading"><h2 id="pageHeading"></h2><small id="count"></small></div>
+ <div class="card"><div id="grid24"></div></div>
+ <div class="foot"><small><strong>Changes reach the keypad when you choose Save to Ald 2.</strong> Connect first, in Chrome or Edge, then hold both keys on the keypad to confirm. The side button skips positions with no actions.</small>
+ <small>A hold starts after about 0.4 seconds. With no hold set, holding repeats the tap like a normal keyboard, except mute, play / pause and track keys, which act once. A hold action you set yourself also acts once.</small></div>
+ <div class="heading second"><h2 id="lightsFor"></h2><span><button class="pill" id="copyPage">Copy to this page</button><button class="pill" id="copyAll">Copy to all pages</button></span></div>
+ <div id="capLights"></div>
+ <div class="foot"><small>Click a keycap in the picture to light it up and find its settings; keep it pressed for the hold. Each position has its own keycap lights. Choose a position with the lights 1–4 above. Except for Always on, they light up only when you press a key. The preview only approximates the real colours.</small></div>
+</main>
+<dialog id="confirmSave" aria-labelledby="confirmTitle">
+ <h2 id="confirmTitle">Press both keys</h2>
+ <p>The keycaps on Ald 2 are pulsing teal. Hold the near and far keys together for about half a second to save.</p>
+ <small>The keys won’t type while it waits. It cancels by itself after 30 seconds.</small>
+ <div class="actions"><button class="pill ghost" id="cancelSave">Cancel</button></div>
+</dialog>
+<dialog id="editor" aria-labelledby="editTitle">
+ <h2 id="editTitle"></h2>
+ <label>Action<select id="key"></select></label>
+ <div id="modArea"><label>Hold down with it</label><div id="mods"></div></div>
+ <label>Label (optional)<input id="label" maxlength="40" autocomplete="off"></label>
+ <small id="hint" role="status"></small>
+ <div class="actions"><button class="pill" id="clear">Clear</button><button class="pill ghost" id="cancel">Cancel</button><button class="pill main" id="apply">Apply</button></div>
+</dialog>
+<script>
+const Layout = (() => {
+  const storage = 'free2.48keys.v1', format = 'free2-layout'
+  const pages = [{name:'White', color:'#ffffff'}, {name:'Yellow', color:'#ffff00'}, {name:'Purple', color:'#a000ff'}]
+  const sides = ['far','near'], presses = ['tap','hold']
+  const sideNames = {far:'Far', near:'Near'}
+  // HID codes: 'keyboard' = usage page 7, 'media' = usage page 12
+  const keys = new Map()
+  const kb = (name, code) => keys.set(name, {group:'Keys', page:'keyboard', code})
+  for (const [name, code] of [['Volume up',0xe9],['Volume down',0xea],['Mute',0xe2],['Play / pause',0xcd],['Next track',0xb5],['Previous track',0xb6]])
+    keys.set(name, {group:'Media', page:'media', code})
+  Object.entries({Up:0x52, Down:0x51, Left:0x50, Right:0x4f, 'Page up':0x4b, 'Page down':0x4e, Home:0x4a, End:0x4d,
+    Space:0x2c, Return:0x28, Tab:0x2b, Escape:0x29, Backspace:0x2a, 'Forward delete':0x4c}).forEach(e => kb(...e))
+  ;[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].forEach((c, i) => kb(c, 4 + i))
+  ;[...'1234567890'].forEach((c, i) => kb(c, 0x1e + i))
+  for (let i = 1; i <= 12; i++) kb('F' + i, 0x39 + i)
+  for (let i = 13; i <= 24; i++) kb('F' + i, 0x68 + i - 13)
+  Object.entries({'-':0x2d,'=':0x2e,'[':0x2f,']':0x30,'\\':0x31,';':0x33,"'":0x34,'`':0x35,',':0x36,'.':0x37,'/':0x38}).forEach(e => kb(...e))
+  const mods = new Map([['ctrl',['Control',1]],['shift',['Shift',2]],['alt',['Option / Alt',4]],['cmd',['Command / Windows',8]]])
+  // Stock keycap light modes, read from the V0.19 firmware.
+  // 4 is not a stock mode: Flash 3 adds it.
+  const modes = {3:['Your colour','Lights in your colour for 1 second after a press.'],
+    4:['Always on','Stays lit in your colour while you’re on this position. Uses more battery.'],
+    1:['Rainbow fade','Glows and slowly fades. Faster presses glow brighter, and the colour changes after each fade.'],
+    2:['Rainbow step','Every press shows the next colour and fades within 1 second.'], 0:['Off','No keycap light.']}
+  const palette = ['#ff0000','#ffff00','#00ff00','#00ffff','#0000ff','#ff00ff']
+  const light = p => ({mode:'3', color:pages[p].color, brightness:50})   // starts in the page's colour
+  const lightOk = l => l && typeof l.mode === 'string' && Object.hasOwn(modes, l.mode) && typeof l.color === 'string' &&
+    /^#[0-9a-f]{6}$/i.test(l.color) && Number.isInteger(l.brightness) && l.brightness >= 1 && l.brightness <= 100
+  const line = s => typeof s === 'string' && s.length <= 40 && !/[\u0000-\u001f\u007f]/.test(s)
+  function problem(a) {
+    if (!a || typeof a !== 'object' || !line(a.label)) return 'Labels are one line, up to 40 characters.'
+    if (typeof a.key !== 'string' || !keys.has(a.key)) return 'Choose an action.'
+    if (!Array.isArray(a.mods) || new Set(a.mods).size !== a.mods.length || !a.mods.every(m => mods.has(m))) return 'Unknown modifier.'
+    if (keys.get(a.key).page === 'media' && a.mods.length) return 'Media actions can’t have modifiers.'
+    return ''
+  }
+  const eachLight = f => pages.map((_, p) => [0,1,2,3].map(s => Object.fromEntries(sides.map(k => [k, f(p, s, k)]))))
+  const each = f => pages.map((_, p) => [0,1,2,3].map(s => Object.fromEntries(sides.map(k => [k, Object.fromEntries(presses.map(t => [t, f(p, s, k, t)]))]))))
+  function blank() {
+    const pages = each(() => null)
+    pages[0][0].near.tap = {key:'Up', mods:[], label:''}
+    pages[0][0].far.tap = {key:'Down', mods:[], label:''}
+    return {format, version:1, lights:eachLight(light), pages}
+  }
+  function clean(d) {
+    if (d?.format !== format || d.version !== 1 || !Array.isArray(d.pages) || d.pages.length !== 3 ||
+        !d.pages.every(p => Array.isArray(p) && p.length === 4)) throw Error('Not an Ald 2 layout file.')
+    // Older files had no lights, or one shared setting per key; 'keep' there meant no choice.
+    const lights = eachLight((p, s, k) => {
+      const l = d.lights === undefined ? light(p) : Array.isArray(d.lights) ? d.lights[p]?.[s]?.[k] : d.lights?.[k]
+      if (!Array.isArray(d.lights) && l?.mode === 'keep') return light(p)
+      if (!lightOk(l)) throw Error('Not an Ald 2 layout file.')
+      return {mode:l.mode, color:l.color.toLowerCase(), brightness:l.brightness}
+    })
+    return {format, version:1, lights, pages:each((p, s, k, t) => {
+      const a = d.pages[p][s]?.[k]?.[t]
+      if (a === null) return null
+      if (problem(a)) throw Error('Not an Ald 2 layout file.')
+      return {key:a.key, mods:[...mods.keys()].filter(m => a.mods.includes(m)), label:a.label}
+    })}
+  }
+  // Old 24-key files: shortcuts become taps. Typed text and apps can't live on the keypad.
+  function fromOld(d) {
+    if (d?.version !== 1 || d.format !== undefined || !Array.isArray(d.pages) || d.pages.length !== 3 ||
+        !d.pages.every(p => Array.isArray(p) && p.length === 4)) throw Error('Not a 24-key file.')
+    const out = blank(); let skipped = 0
+    d.pages.forEach((p, i) => p.forEach((s, n) => sides.forEach(k => {
+      const a = s?.[k]
+      if (!a) return
+      const b = {key:a.key, mods:a.mods, label:a.label ?? ''}
+      if (a.type === 'shortcut' && !problem(b)) out.pages[i][n][k].tap = b
+      else skipped++
+    })))
+    return {layout:clean(out), skipped}
+  }
+  // An empty hold repeats the tap like a normal keyboard. Mute, play and track keys act once.
+  const repeats = a => keys.get(a.key).page === 'keyboard' || a.key.startsWith('Volume')
+  function describe(a) { return a ? [...a.mods.map(m => mods.get(m)[0].split(' / ')[0]), a.key].join('+') : '' }
+  // The file adds the HID codes the firmware build will use; they are ignored on import.
+  function exported(d) {
+    d = clean(d)
+    return {...d, codes:d.pages.flatMap((p, i) => p.flatMap((s, n) => sides.flatMap(k => presses.flatMap(t => {
+      const a = s[k][t]
+      if (!a) return []
+      const {page, code} = keys.get(a.key)
+      return [{page:i + 1, light:n + 1, key:k, press:t, type:page, modifiers:a.mods.reduce((v, m) => v | mods.get(m)[1], 0), usage:code}]
+    }))))}
+  }
+  // The 216 bytes the keypad stores: 48 action codes, then 24 lights (mode, R, G, B, brightness).
+  // Media bits: position in the keypad's two report maps.
+  const order = ['near','far'], bits = {'Volume down':[0,0], 'Volume up':[1,1], 'Previous track':[2,2], 'Next track':[5,3], 'Play / pause':[7,4], Mute:[8,10]}
+  const codeOf = a => !a ? 0 : bits[a.key] ? 0x8000 | bits[a.key][0] | bits[a.key][1] << 4 :
+    a.mods.reduce((v, m) => v | mods.get(m)[1], 0) << 8 | keys.get(a.key).code
+  function encode(d) {
+    const out = new Uint8Array(216), v = new DataView(out.buffer)
+    let i = 0, n = 96
+    for (const p of d.pages) for (const s of p) for (const k of order) for (const t of presses) { v.setUint16(i, codeOf(s[k][t]), true); i += 2 }
+    for (const p of d.lights) for (const s of p) for (const k of order) {
+      const l = s[k]
+      out.set([+l.mode, ...[1,3,5].map(j => parseInt(l.color.slice(j, j + 2), 16)), Math.round(l.brightness * 255 / 100)], n); n += 5
+    }
+    return out
+  }
+  function decode(b) {
+    if (b.length !== 216) throw Error('Unexpected layout size.')
+    const names = new Map([...keys.keys()].map(k => [codeOf({key:k, mods:[]}), k])), v = new DataView(b.buffer, b.byteOffset)
+    const at = (p, s, k) => (p * 4 + s) * 2 + order.indexOf(k)
+    return clean({format, version:1, pages:each((p, s, k, t) => {
+      const c = v.getUint16((at(p, s, k) * 2 + presses.indexOf(t)) * 2, true)
+      if (!c) return null
+      const m = c & 0x8000 ? 0 : c >> 8
+      return {key:names.get(c & 0x8000 ? c : c & 255), mods:[...mods].filter(e => m & e[1][1]).map(e => e[0]), label:''}
+    }), lights:eachLight((p, s, k) => {
+      const l = b.subarray(96 + at(p, s, k) * 5)
+      return {mode:String(l[0]), color:'#' + [...l.subarray(1, 4)].map(x => x.toString(16).padStart(2, '0')).join(''), brightness:Math.max(1, Math.round(l[4] * 100 / 255))}
+    })})
+  }
+  const sum = b => b.reduce((h, x) => Math.imul(h ^ x, 16777619) >>> 0, 0x811c9dc5)
+  return {encode, decode, sum, storage, modes, palette, pages, sides, presses, sideNames, keys, mods, blank, problem, clean, fromOld, repeats, describe, exported}
+})()
+</script>
+<script>
+// Bluetooth link to Flash 3. Messages start with A9: Q status, R read, D data, S save, X cancel.
+const Link = (() => {
+  const A9 = 0xa9, code = c => c.charCodeAt(0)
+  let on, waiting
+  const lost = () => Error('Ald 2 disconnected.')
+  const write = bytes => on ? on.out.writeValueWithoutResponse(Uint8Array.from(bytes)) : Promise.reject(lost())
+  // Resolves with the first reply whose letter is in `letters`.
+  function reply(letters, ms, message) {
+    waiting?.reject(Error('Replaced by a newer request.'))
+    return new Promise((resolve, reject) => {
+      const done = f => x => { clearTimeout(timer); if (waiting === me) waiting = null; f(x) }
+      const me = {letters, resolve:done(resolve), reject:done(reject)}, timer = setTimeout(() => me.reject(Error(message)), ms)
+      waiting = me
+    })
+  }
+  async function ask(bytes, letters, ms, message) {
+    const r = reply(letters, ms, message)
+    r.catch(() => {})
+    try { await write(bytes) } catch (e) { waiting?.reject(e); throw e }
+    return r
+  }
+  function receive(e) {
+    const v = e.target.value, b = new Uint8Array(v.buffer, v.byteOffset, v.byteLength)
+    if (b.length < 3 || b[0] !== A9) return
+    if (waiting?.letters.includes(String.fromCharCode(b[1]))) waiting.resolve(b.slice())
+  }
+  const sumOf = b => new DataView(b.buffer, b.byteOffset).getUint32(4, true)
+  async function connect(dropped) {
+    if (!navigator.bluetooth) throw Error('This browser can’t use Bluetooth. Open the page in Chrome or Edge.')
+    const device = await navigator.bluetooth.requestDevice({
+      filters:[{namePrefix:'Ald 2'}, {namePrefix:'Free 2'}, {services:[0xae30]}], optionalServices:[0xae30]})
+    try {
+      const service = await (await device.gatt.connect()).getPrimaryService(0xae30)
+      const out = await service.getCharacteristic(0xae01), rx = await service.getCharacteristic(0xae02)
+      const me = {device, out}
+      device.addEventListener('gattserverdisconnected', () => {
+        rx.removeEventListener('characteristicvaluechanged', receive)
+        if (on === me) { on = null; waiting?.reject(lost()); dropped() }
+      }, {once:true})
+      rx.addEventListener('characteristicvaluechanged', receive)
+      await rx.startNotifications()
+      on = me
+      const s = await ask([A9, code('Q')], 'Q', 4000, 'No answer. Saving from this page needs Flash 3 on the keypad.')
+      if (s[2] !== 3) throw Error('This keypad’s firmware isn’t supported by this page.')
+      return sumOf(s)
+    } catch (e) { on = null; device.gatt.disconnect(); throw e }
+  }
+  async function read() {
+    const out = new Uint8Array(216)
+    for (let i = 0; i < 216; i += 16) {
+      const at = Math.min(i, 200), r = await ask([A9, code('R'), at], 'RB', 3000, 'Ald 2 did not answer.')
+      if (r[1] !== code('R')) throw Error('Ald 2 is busy. Try again.')
+      if (r[2] !== at || r.length !== 19) throw Error('Unexpected answer from Ald 2.')
+      out.set(r.subarray(3), at)
+    }
+    return out
+  }
+  // Resolves true when saved, false when cancelled on the keypad, by the page or by its 30 s limit.
+  async function save(bytes, sum, asking) {
+    for (let i = 0; i < bytes.length; i += 16) await write([A9, code('D'), i, ...bytes.subarray(i, i + 16)])
+    const r = await ask([A9, code('S'), ...[0, 8, 16, 24].map(n => sum >>> n & 255)], 'WEB', 4000, 'Ald 2 did not answer. Nothing was saved.')
+    if (r[1] === code('E')) throw Error('The layout arrived incomplete. Nothing was saved; try again.')
+    if (r[1] === code('B')) throw Error('Ald 2 is still busy with an earlier save. Release its keys or wait 30 seconds.')
+    const end = reply('KXF', 40000, 'No answer from Ald 2. Reconnect to see which layout it has.')
+    asking()
+    const e = await end
+    if (e[1] === code('F')) throw Error('Ald 2 could not store the layout and kept its old one.')
+    return e[1] === code('K')
+  }
+  return {connect, read, save, cancel:() => write([A9, code('X')]), disconnect:() => on?.device.gatt.disconnect(), get on() { return !!on }}
+})()
+</script>
+<script>
+(() => {
+  const K = Layout, $ = id => document.getElementById(id)
+  let saved = K.blank(), note = '', page = 0, slot = 0, editing
+  try { const t = localStorage.getItem(K.storage); if (t) saved = K.clean(JSON.parse(t)) }
+  catch { note = 'The saved layout could not be read. It stays untouched until you save.' }
+  let draft = structuredClone(saved), picked = '', onDevice = null, busy = false
+  const dirty = () => JSON.stringify(draft) !== JSON.stringify(saved)
+  const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+  const press = (e, on) => { e.setAttribute('aria-pressed', on); return e }
+  const glows = Object.fromEntries(K.sides.map((k, i) => [k, document.querySelectorAll('#underlights>g')[i]])), next = {far:0, near:0}
+  function preview(side) {
+    const l = draft.lights[page][slot][side], g = glows[side]
+    g.getAnimations().forEach(a => a.cancel())
+    if (l.mode === '0' || l.mode === '4') return
+    const own = l.mode === '3' || l.mode === '4', top = own ? .25 + l.brightness * .0075 : .9
+    g.style.setProperty('--cap', own ? l.color : K.palette[next[side]++ % 6])
+    g.animate(own ? [{opacity:top}, {opacity:top}] : [{opacity:top}, {opacity:0}], l.mode === '1' ? 2000 : 1000)
+  }
+  const lamps = Object.fromEntries(K.sides.map(side => {
+    const mode = make('select', {}, ...['3','4','1','2','0'].map(m => new Option(K.modes[m][0], m)))
+    const color = make('input', {type:'color'}), brightness = make('input', {type:'range', min:1, max:100}), about = make('small'), out = make('span')
+    const own = [make('label', {}, 'Colour', color), make('label', {}, out, brightness)]
+    const test = make('button', {className:'pill', textContent:'Preview', onclick:() => preview(side)})
+    mode.onchange = color.oninput = brightness.oninput = () => {
+      draft.lights[page][slot][side] = {mode:mode.value, color:color.value, brightness:+brightness.value}; change(); preview(side)
+    }
+    mode.id = side + 'Mode'; color.id = side + 'Color'; brightness.id = side + 'Brightness'
+    $('capLights').append(make('div', {className:'card lightCard', id:side + 'Lights'}, make('h3', {}, K.sideNames[side] + ' key', test), make('label', {}, 'Mode', mode), ...own, about))
+    return [side, () => {
+      const l = draft.lights[page][slot][side]
+      mode.value = l.mode; color.value = l.color; brightness.value = l.brightness
+      out.textContent = 'Bright ' + l.brightness + '%'; about.textContent = K.modes[l.mode][1]
+      own.forEach(e => e.hidden = !['3','4'].includes(l.mode)); test.hidden = l.mode === '0' || l.mode === '4'
+      glows[side].style.opacity = l.mode === '4' ? .25 + l.brightness * .0075 : 0
+      if (l.mode === '4') glows[side].style.setProperty('--cap', l.color)
+    }]
+  }))
+  function draw() {
+    K.sides.forEach(k => {
+      lamps[k]()
+      $(k + 'Lights').classList.toggle('picked', picked.startsWith([page, slot, k, ''].join('-')))
+    })
+    $('dockTitle').textContent = `${K.pages[page].name} ${slot + 1}`
+    $('lightsFor').textContent = `Keycap lights · ${K.pages[page].name} ${slot + 1}`
+    const P = K.pages[page]
+    document.documentElement.style.setProperty('--led', P.color)
+    $('stockTabs').replaceChildren(...K.pages.map((p, i) => {
+      const b = press(make('button', {textContent:p.name, onclick:() => { page = i; draw() }}), i === page)
+      b.style.setProperty('--page', p.color); return b
+    }))
+    $('pageHeading').textContent = P.name + ' page'
+    $('count').textContent = draft.pages.flat().flatMap(s => K.sides.flatMap(k => K.presses.map(t => s[k][t]))).filter(Boolean).length + ' of 48 set'
+    const cells = [make('span'), ...K.sides.flatMap(k => K.presses.map(t => make('small', {textContent:K.sideNames[k] + ' ' + t})))]
+    for (let s = 0; s < 4; s++) {
+      cells.push(press(make('button', {className:'pos', ariaLabel:'Light ' + (s+1), textContent:s+1, onclick:() => { slot = s; draw() }}), s === slot))
+      for (const k of K.sides) for (const t of K.presses) {
+        const a = draft.pages[page][s][k][t], tap = draft.pages[page][s][k].tap, empty = t === 'hold' && tap ? (K.repeats(tap) ? 'Repeats tap' : 'Same as tap') : 'Not set'
+        const text = a ? a.label || K.describe(a) : empty
+        const b = make('button', {className:'assign' + (a ? '' : ' empty'), title:a ? K.describe(a) : empty, onclick:() => edit(s, k, t)}, make('span', {textContent:text}))
+        b.setAttribute('aria-label', `Light ${s+1}, ${K.sideNames[k]} ${t}: ${text}`)
+        b.dataset.cell = [page, s, k, t].join('-'); b.classList.toggle('picked', s === slot && b.dataset.cell === picked); cells.push(b)
+      }
+    }
+    $('grid24').replaceChildren(...cells)
+    document.querySelectorAll('#lights use').forEach((u, i) => u.classList.toggle('lit', i === 3 - slot))
+    const same = onDevice === K.sum(K.encode(draft))
+    $('draftState').textContent = note || (Link.on ? (same ? 'Connected · saved on Ald 2' : 'Connected · not on Ald 2 yet') : dirty() ? 'Unsaved changes' : 'Saved in this browser only')
+    $('device').textContent = Link.on ? 'Save to Ald 2' : 'Connect'
+    $('device').disabled = busy || (Link.on && same)
+    $('loadDevice').hidden = !Link.on || same; $('loadDevice').disabled = busy
+  }
+  const change = () => { note = ''; draw() }
+  const act = (el, fn) => { el.onclick = fn; el.onkeydown = e => { if (['Enter',' '].includes(e.key)) { e.preventDefault(); if (!e.repeat) fn() } } }
+  // Like the keypad: skip positions without actions, unless there are none at all.
+  act($('power'), () => {
+    const at = page * 4 + slot, all = [...Array(12).keys()].map(i => (at + 1 + i) % 12)
+    const to = all.find(i => K.sides.some(k => K.presses.some(t => draft.pages[i >> 2][i & 3][k][t]))) ?? all[0]
+    page = to >> 2; slot = to & 3; draw()
+  })
+  document.querySelectorAll('.cap').forEach((c, i) => {
+    const name = K.sideNames[K.sides[i]] + ' key'
+    c.setAttribute('aria-label', name); c.querySelector('title').textContent = name
+    // A click lights the key and marks its tap setting; keeping it pressed marks the hold setting.
+    const pick = t => {
+      picked = [page, slot, K.sides[i], t].join('-'); draw()
+      document.querySelector('.assign.picked').scrollIntoView({block:'nearest', behavior:'smooth'})
+    }
+    let timer
+    const down = () => { clearTimeout(timer); pick('tap'); preview(K.sides[i]); timer = setTimeout(() => pick('hold'), 375) }
+    const up = () => clearTimeout(timer)
+    c.onpointerdown = e => { if (e.button === 0) down() }
+    c.onpointerup = c.onpointerleave = c.onpointercancel = c.onblur = c.onkeyup = up
+    c.onkeydown = e => { if (['Enter',' '].includes(e.key)) { e.preventDefault(); if (!e.repeat) down() } }
+  })
+  for (const g of ['Media','Keys']) $('key').append(make('optgroup', {label:g}, ...[...K.keys].filter(e => e[1].group === g).map(([k]) => new Option(k, k))))
+  $('mods').append(...[...K.mods].map(([id, [name]]) => {
+    const b = press(make('button', {type:'button', textContent:name}), false)
+    b.dataset.mod = id; b.onclick = () => press(b, b.getAttribute('aria-pressed') !== 'true'); return b
+  }))
+  const media = () => K.keys.get($('key').value).page === 'media'
+  $('key').onchange = () => { $('modArea').hidden = media(); $('hint').textContent = '' }
+  function edit(s, k, t) {
+    slot = s; draw(); editing = [page, s, k, t]
+    const a = draft.pages[page][s][k][t]
+    $('editTitle').textContent = `${K.pages[page].name} ${s+1} · ${K.sideNames[k]} key · ${t}`
+    $('key').value = a?.key ?? 'Volume up'; $('label').value = a?.label ?? ''
+    document.querySelectorAll('[data-mod]').forEach(b => press(b, !!a?.mods.includes(b.dataset.mod)))
+    $('key').onchange(); $('editor').showModal()
+  }
+  function put(a) { const [p, s, k, t] = editing; draft.pages[p][s][k][t] = a; $('editor').close(); change() }
+  $('apply').onclick = () => {
+    const a = {key:$('key').value, mods:media() ? [] : [...document.querySelectorAll('[data-mod][aria-pressed=true]')].map(b => b.dataset.mod), label:$('label').value.trim()}
+    const p = K.problem(a)
+    if (p) $('hint').textContent = p; else put(a)
+  }
+  $('clear').onclick = () => put(null)
+  $('cancel').onclick = () => $('editor').close()
+  const copyLights = targets => {
+    const from = structuredClone(draft.lights[page][slot])
+    for (const p of targets) for (let s = 0; s < 4; s++) draft.lights[p][s] = structuredClone(from)
+    change()
+  }
+  $('copyPage').onclick = () => copyLights([page])
+  $('copyAll').onclick = () => { if (confirm('Use these keycap lights for all 12 positions?')) copyLights([0,1,2]) }
+  $('saveLayout').onclick = () => {
+    try { localStorage.setItem(K.storage, JSON.stringify(draft)); saved = structuredClone(draft); note = '' }
+    catch { note = 'Could not save. Use Export instead.' }
+    draw()
+  }
+  async function work(start, fn) {
+    if (busy) return
+    busy = true; note = start; draw()
+    try { note = await fn() ?? '' }
+    catch (e) { note = e.name === 'NotFoundError' ? '' : e.message }
+    busy = false; if ($('confirmSave').open) $('confirmSave').close()
+    draw()
+  }
+  $('device').onclick = () => Link.on ? work('Sending…', async () => {
+    const sent = structuredClone(draft), bytes = K.encode(sent), sum = K.sum(bytes)
+    const done = await Link.save(bytes, sum, () => { note = 'Waiting for both keys…'; draw(); $('confirmSave').showModal() })
+    if (!done) return 'Not saved. Ald 2 kept its old layout.'
+    onDevice = sum
+    try { localStorage.setItem(K.storage, JSON.stringify(sent)); saved = sent } catch {}
+    return ''
+  }) : work('Choose Ald 2 in the list…', async () => {
+    onDevice = await Link.connect(() => { onDevice = null; if (!busy) { note = 'Ald 2 disconnected.'; draw() } })
+  })
+  const stop = () => { $('cancelSave').disabled = true; Link.cancel().catch(() => {}); setTimeout(() => { $('cancelSave').disabled = false }, 1000) }
+  $('cancelSave').onclick = stop
+  $('confirmSave').oncancel = e => { e.preventDefault(); stop() }
+  $('loadDevice').onclick = () => {
+    if (confirm('Replace the keys shown here with the layout on Ald 2? Your own labels are not stored on the keypad.'))
+      work('Reading…', async () => {
+        const b = await Link.read()
+        if (K.sum(b) !== onDevice) throw Error('The layout did not arrive correctly. Try again.')
+        draft = K.decode(b)
+      })
+  }
+  $('exportLayout').onclick = () => {
+    const a = make('a', {href:URL.createObjectURL(new Blob([JSON.stringify(K.exported(draft), null, 2)], {type:'application/json'})), download:'Ald2-layout.json'})
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+  }
+  $('importLayout').onclick = () => $('importFile').click()
+  $('importFile').onchange = async () => {
+    const file = $('importFile').files[0]
+    if (!file) return
+    try {
+      if (file.size > 200000) throw Error()
+      const d = JSON.parse(await file.text())
+      const r = d?.format ? {layout:K.clean(d), skipped:0} : K.fromOld(d)
+      if (confirm('Replace the keys shown here? The saved layout changes only when you save.')) {
+        draft = r.layout
+        note = r.skipped ? `Imported. ${r.skipped} text or app action(s) left out: the keypad can’t store those.` : ''
+      }
+    } catch { note = 'Import refused: not a valid Ald 2 layout file.' }
+    $('importFile').value = ''; draw()
+  }
+  // Once the header has scrolled away, the same keyboard and page buttons move to the left side.
+  const hero = document.querySelector('.hero'), parts = [document.querySelector('.pad'), $('stockTabs')]
+  const homes = parts.map(p => { const home = make('div'); p.replaceWith(home); home.append(p); return home })
+  const wide = matchMedia('(min-width:1000px)')
+  let docked = false
+  function dock() {
+    const want = wide.matches && hero.getBoundingClientRect().bottom < 60
+    if (want === docked) return
+    docked = want
+    homes.forEach((home, i) => {
+      if (docked) { home.style.minHeight = home.offsetHeight + 'px'; $('dock').append(parts[i]) }
+      else { home.append(parts[i]); home.style.minHeight = '' }
+    })
+    document.body.classList.toggle('docked', docked)
+  }
+  addEventListener('scroll', dock, {passive:true}); addEventListener('resize', dock)
+  addEventListener('beforeunload', e => { if (dirty()) e.preventDefault() })
+  draw(); dock()
+})()
+</script>
+</html>
