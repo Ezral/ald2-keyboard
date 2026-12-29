@@ -3,14 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ald 2 match game</title>
-<meta name="claude:search" content="A two-player reaction game on a picture of a two-key keypad. The keycaps keep changing colour, and the first player to press when both match scores a point. First to three wins. Dark page with one large glowing keypad, played by touch or with the F and J keys.">
+<meta name="claude:search" content="A two-player reaction game on a picture of a two-key keypad. The keycaps and the four small lights keep changing colour, and the first player to press when they match scores a point. A second mode matches the two keycaps with each other instead. First to three wins. Dark page with one large glowing keypad, played by touch or with the F and J keys.">
 <style>
 /* Same visual style as the Ald 2 settings page */
 :root{color-scheme:dark;--near:#2f55ff;--far:#ff2a2a;--on-dark:#2997ff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#1b1b1d;color:#fff;font:400 17px/1.47 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.374px;overflow-x:clip}
-main{min-height:100%;max-width:1080px;margin:auto;padding:20px 16px 28px;display:grid;grid-template-rows:auto 1fr auto auto;gap:14px;justify-items:center}
+main{min-height:100%;max-width:1080px;margin:auto;padding:20px 16px 28px;display:grid;grid-template-rows:auto 1fr auto auto auto;gap:14px;justify-items:center}
 h1{font-size:clamp(28px,6vw,40px);line-height:1.1;letter-spacing:-.28px;font-weight:600;margin:0;text-align:center}
 #say{min-height:1.5em;margin:8px 0 0;text-align:center;font-size:19px;color:#d2d2d7}
 #stage{width:100%;display:grid;grid-template-columns:auto minmax(0,560px) auto;gap:clamp(4px,3vw,40px);align-items:center;justify-content:center}
@@ -31,6 +31,9 @@ svg{display:block;width:100%;overflow:visible;touch-action:none;user-select:none
 #bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 button{font:inherit;letter-spacing:inherit;min-height:46px;padding:10px 26px;border-radius:9999px;border:0;background:#0071e3;color:#fff;cursor:pointer}
 button.quiet{background:none;border:1px solid #ffffff45}
+#modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#modes button{min-height:44px;padding:8px 16px;font-size:14px;background:none;border:2px solid #ffffff30;color:#d2d2d7}
+#modes button[aria-pressed=true]{border-color:var(--on-dark);color:#fff;font-weight:600}
 button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 [hidden]{display:none!important}
 ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:center;font-size:15px;color:#b9b9bf;max-width:900px;text-align:center}
@@ -43,7 +46,7 @@ ul b{color:#fff;font-weight:600}
 @media(prefers-reduced-motion:reduce){.cap{transition:none}}
 </style>
 <main>
- <header><h1>Press when both keycaps match</h1><p id="say" role="status">Hold both keycaps for 3 seconds, or tap Start.</p></header>
+ <header><h1 id="title">Press when the lights match the keycaps</h1><p id="say" role="status">Hold both keycaps for 3 seconds, or tap Start.</p></header>
  <div id="stage">
   <div class="who" id="farName"><b id="farScore">0</b>Far, red<br><kbd>F</kbd></div>
   <svg viewBox="110 0 1290 1040" role="group" aria-label="Keypad with two keycaps, a side button and four lights">
@@ -68,6 +71,7 @@ ul b{color:#fff;font-weight:600}
   <div class="who" id="nearName"><b id="nearScore">0</b>Near, blue<br><kbd>J</kbd></div>
  </div>
  <div id="bar"><button id="go">Start</button><button id="stop" class="quiet" hidden>Stop</button></div>
+ <div id="modes" role="group" aria-label="Game version"><button id="simple" aria-pressed="true">Simple: lights match keycaps</button><button id="busy" aria-pressed="false">First version: keycap matches keycap</button></div>
  <ul>
   <li><b>Match:</b> press first, get the point</li>
   <li><b>No match:</b> press and the other player gets it</li>
@@ -84,6 +88,7 @@ const OFF = 0, COUNT = 1, PLAY = 2, MATCH = 3, POINT = 4, WON = 5
 const NEAR = 4, FAR = 5, WHITE = 6, DARK = 7                       // colours 0-3 are the game's, 4 and 5 the players'
 const COLOURS = ['#ff3d92', '#00d9a0', '#86c8ff', '#ffc400', '#2f55ff', '#ff2a2a', '#ffffff', null]
 const g = {phase:OFF, t:0, step:0, calm:0, who:0, idle:0, hold:0, col:[0, 1, 2, 3, 0, 1], score:[0, 0]}
+let simple = true                                                 // both keycaps share one colour, all four lights another
 const down = [false, false], when = [0, 0]; let fresh = [false, false]
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -103,10 +108,11 @@ function light(i, c) {
 }
 
 // ---- rules
-const other = (i, j) => { let c; do c = Math.floor(Math.random() * 4); while (c === g.col[i] || c === g.col[j]); return c }
+const other = (i, j) => { let c; do c = simple ? [0, 1, 2, 3, FAR][Math.floor(Math.random() * 5)] : Math.floor(Math.random() * 4); while (c === g.col[i] || c === g.col[j]); return c }
 function begin() { Object.assign(g, {phase:COUNT, t:90, idle:0, hold:0, score:[0, 0]}); say('Get ready...') }
 function stop(text) { g.phase = OFF; g.hold = 0; say(text || 'Hold both keycaps for 3 seconds, or tap Start.') }
 function nextRound() { Object.assign(g, {phase:PLAY, t:75 + Math.floor(Math.random() * 126), step:0, calm:10}); say('Wait for a match') }
+function paint(from, to, c) { for (let i = from; i < to; i++) g.col[i] = c }
 function point(who, early) {
   g.who = who; g.score[who]++
   const name = ['Near', 'Far'][who], loser = ['Near', 'Far'][1 - who]
@@ -118,16 +124,20 @@ function rules(press) {
   if (g.calm) { g.calm--; press = 0 }
   if (press === 3) press = when[0] < when[1] ? 1 : when[0] > when[1] ? 2 : 0
   if (press) { point((press >> 1) ^ (play ? 1 : 0), play); return }
-  if (!g.step) { g.step = 30; for (let i = 0; i < (play ? 6 : 4); i++) g.col[i] = other(i, i === 5 ? 4 : i) }
+  if (simple) {
+    if (play && !g.step) { paint(4, 6, other(4, 4)); paint(0, 4, other(0, 4)) }
+    if (!g.step) g.step = 30
+  } else if (!g.step) { g.step = 30; for (let i = 0; i < (play ? 6 : 4); i++) g.col[i] = other(i, i === 5 ? 4 : i) }
   g.step--
   if (g.t) return
-  if (play) { g.col[4] = g.col[5] = other(4, 5); g.phase = MATCH; g.t = 45 } else nextRound()
+  if (play) { const c = other(4, simple ? 0 : 5); paint(simple ? 0 : 4, 6, c); g.phase = MATCH; g.t = 45 } else nextRound()
 }
 function colour(i) {
   const win = NEAR + g.who
   if (g.phase === OFF) return i === 0 ? WHITE : DARK
   if (g.phase === COUNT) return i * 30 < g.t ? WHITE : DARK
   if (g.phase === WON) return !g.t || calmMotion.matches || ((g.t >> 3) + i) & 1 ? win : DARK
+  if (simple && (g.phase === PLAY || g.phase === MATCH)) return g.col[i]    // here the score shows only after a point
   if (i < g.score[1]) return FAR
   if (i < 4 && 3 - i < g.score[0]) return NEAR
   if (g.phase !== POINT) return g.col[i]
@@ -190,6 +200,11 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => release(e.code))
 $('go').addEventListener('click', () => { begin(); $('go').blur() })
 $('stop').addEventListener('click', () => stop())
+for (const id of ['simple', 'busy']) $(id).addEventListener('click', () => {
+  simple = id === 'simple'; g.score = [0, 0]; stop()
+  $('simple').setAttribute('aria-pressed', simple); $('busy').setAttribute('aria-pressed', !simple)
+  $('title').textContent = simple ? 'Press when the lights match the keycaps' : 'Press when both keycaps match'
+})
 draw(); requestAnimationFrame(frame)
 }
 </script>
