@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ald 2 match game</title>
+<meta name="claude:search" content="A two-player reaction game on a picture of a two-key keypad. The keycaps keep changing colour, and the first player to press when both match scores a point. First to three wins. Dark page with one large glowing keypad, played by touch or with the F and J keys.">
+<style>
+/* Same visual style as the Ald 2 settings page */
+:root{color-scheme:dark;--near:#2f55ff;--far:#ff2a2a;--on-dark:#2997ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#1b1b1d;color:#fff;font:400 17px/1.47 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.374px;overflow-x:clip}
+main{min-height:100%;max-width:1080px;margin:auto;padding:20px 16px 28px;display:grid;grid-template-rows:auto 1fr auto auto;gap:14px;justify-items:center}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;letter-spacing:-.28px;font-weight:600;margin:0;text-align:center}
+#say{min-height:1.5em;margin:8px 0 0;text-align:center;font-size:19px;color:#d2d2d7}
+#stage{width:100%;display:grid;grid-template-columns:auto minmax(0,560px) auto;gap:clamp(4px,3vw,40px);align-items:center;justify-content:center}
+.who{text-align:center;font-weight:600;font-size:17px}
+.who b{display:block;font-size:clamp(44px,9vw,84px);line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.who kbd{display:inline-block;margin-top:8px;font:600 15px/1 inherit;font-family:inherit;border:1px solid #ffffff45;border-radius:8px;padding:7px 11px;color:#d2d2d7}
+#farName b{color:#ff6b6b}#nearName b{color:#8aa0ff}
+svg{display:block;width:100%;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[role=button]{cursor:pointer;outline:none}
+.cap{transition:transform 60ms}
+.cap.down{transform:translateY(24px)}
+.ring{fill:transparent;stroke:var(--on-dark);stroke-width:7;stroke-opacity:0}
+[role=button]:focus-visible .ring{stroke-opacity:1}
+.wash{mix-blend-mode:multiply;opacity:0}
+.glow{pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.lit{opacity:1}.wash.lit{opacity:.72}
+.lamp{opacity:0}.lamp.lit{opacity:1}
+#bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;letter-spacing:inherit;min-height:46px;padding:10px 26px;border-radius:9999px;border:0;background:#0071e3;color:#fff;cursor:pointer}
+button.quiet{background:none;border:1px solid #ffffff45}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:center;font-size:15px;color:#b9b9bf;max-width:900px;text-align:center}
+ul b{color:#fff;font-weight:600}
+@media(max-width:620px){
+ #stage{grid-template-columns:1fr 1fr;row-gap:10px}
+ svg{grid-column:1/-1;grid-row:2}.who b{font-size:52px}.who kbd{display:none}
+ ul{display:grid;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){.cap{transition:none}}
+</style>
+<main>
+ <header><h1>Press when both keycaps match</h1><p id="say" role="status">Hold both keycaps for 3 seconds, or tap Start.</p></header>
+ <div id="stage">
+  <div class="who" id="farName"><b id="farScore">0</b>Far, red<br><kbd>F</kbd></div>
+  <svg viewBox="110 0 1290 1040" role="group" aria-label="Keypad with two keycaps, a side button and four lights">
+   <defs>
+    <path id="farShape" d="M239 339 Q267 125 405 58 Q501 13 656 65 Q754 94 790 204 Q699 286 649 418 L606 452 Q582 470 538 456 L258 365 Q236 360 239 339Z"/>
+    <path id="nearShape" d="M641 467 Q677 298 795 200 Q883 122 1032 169 Q1198 199 1240 398 Q1246 423 1223 439 L1059 586 Q1026 617 962 599 L665 501 Q636 491 641 467Z"/>
+    <path id="powerShape" d="M295 611 Q297 576 326 585 L412 614 Q438 623 436 655 Q434 689 405 680 L319 651 Q293 643 295 611Z"/>
+    <clipPath id="caseClip"><path d="M238 340 Q268 120 402 57 Q500 11 656 63 Q760 99 791 202 Q888 122 1034 168 Q1200 197 1241 398 L1240 422 Q1352 451 1337 524 L1339 696 Q1340 735 1310 761 L1111 955 Q1058 1009 951 977 L193 692 Q151 678 153 631 L158 431 Q156 397 189 374Z"/></clipPath>
+    <clipPath id="farClip"><use href="#farShape"/></clipPath>
+    <clipPath id="nearClip"><use href="#nearShape"/></clipPath>
+    <image id="photo" href="Duo.png" width="1536" height="1024"/>
+    <path id="farEdge" d="M288 393 L546 479 Q573 489 594 473 L642 433"/>
+    <path id="nearEdge" d="M692 526 L975 623 Q1006 633 1037 607 L1182 476"/>
+   </defs>
+   <use href="#photo" clip-path="url(#caseClip)"/>
+   <g clip-path="url(#caseClip)" id="glows"></g>
+   <g class="cap" id="far" tabindex="0" role="button" aria-label="Far keycap"><use href="#photo" clip-path="url(#farClip)"/><use href="#farShape" class="wash"/><use href="#farShape" class="ring"/></g>
+   <g class="cap" id="near" tabindex="0" role="button" aria-label="Near keycap"><use href="#photo" clip-path="url(#nearClip)"/><use href="#nearShape" class="wash"/><use href="#nearShape" class="ring"/></g>
+   <g id="side" tabindex="0" role="button" aria-label="Side button, stop the game"><rect x="250" y="546" width="234" height="173" fill="transparent"/><use href="#powerShape" class="ring"/></g>
+   <g id="lamps" pointer-events="none"></g>
+  </svg>
+  <div class="who" id="nearName"><b id="nearScore">0</b>Near, blue<br><kbd>J</kbd></div>
+ </div>
+ <div id="bar"><button id="go">Start</button><button id="stop" class="quiet" hidden>Stop</button></div>
+ <ul>
+  <li><b>Match:</b> press first, get the point</li>
+  <li><b>No match:</b> press and the other player gets it</li>
+  <li><b>First to 3 wins.</b> At 2-2, the next point decides</li>
+  <li><b>House rule:</b> lose a point, take a sip</li>
+ </ul>
+</main>
+<script>
+'use strict'
+{
+// The same rules and times as the keypad's own program (Flash 5), in steps of 20 ms.
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg'
+const OFF = 0, COUNT = 1, PLAY = 2, MATCH = 3, POINT = 4, WON = 5
+const NEAR = 4, FAR = 5, WHITE = 6, DARK = 7                       // colours 0-3 are the game's, 4 and 5 the players'
+const COLOURS = ['#ff3d92', '#00d9a0', '#86c8ff', '#ffc400', '#2f55ff', '#ff2a2a', '#ffffff', null]
+const g = {phase:OFF, t:0, step:0, calm:0, who:0, idle:0, hold:0, col:[0, 1, 2, 3, 0, 1], score:[0, 0]}
+const down = [false, false], when = [0, 0]; let fresh = [false, false]
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+// ---- picture
+$('glows').innerHTML = ['near', 'far'].map(k => `<g class="glow"><use href="#${k}Edge" stroke-width="134" filter="blur(42px)"/><use href="#${k}Edge" stroke-width="56" filter="blur(12px)"/><use href="#${k}Edge" stroke="#fff" stroke-width="11" filter="blur(6px)"/></g>`).join('')
+$('lamps').innerHTML = [[1170, 787], [1216, 747], [1260, 708], [1302, 668]].map(([x, y], i) => `<g class="lamp" transform="translate(${x} ${y}) rotate(20)" data-n="${i + 1}"><ellipse rx="46" ry="66" opacity=".42" filter="blur(12px)"/><ellipse rx="17" ry="27"/><ellipse rx="7" ry="12" fill="#fff" opacity=".75"/></g>`).join('')
+const lamps = [...$('lamps').children], glows = [...$('glows').children], washes = [$('near'), $('far')].map(k => k.querySelector('.wash'))
+const shown = Array(6).fill(-1)
+function light(i, c) {
+  if (shown[i] === c) return
+  shown[i] = c
+  const on = c !== DARK, hex = COLOURS[c]
+  if (i < 4) { lamps[i].classList.toggle('lit', on); if (on) lamps[i].setAttribute('fill', hex); return }
+  const glow = glows[i - 4], wash = washes[i - 4]
+  glow.classList.toggle('lit', on); wash.classList.toggle('lit', on)
+  if (on) { glow.setAttribute('stroke', hex); wash.setAttribute('fill', hex) }
+}
+
+// ---- rules
+const other = (i, j) => { let c; do c = Math.floor(Math.random() * 4); while (c === g.col[i] || c === g.col[j]); return c }
+function begin() { Object.assign(g, {phase:COUNT, t:90, idle:0, hold:0, score:[0, 0]}); say('Get ready...') }
+function stop(text) { g.phase = OFF; g.hold = 0; say(text || 'Hold both keycaps for 3 seconds, or tap Start.') }
+function nextRound() { Object.assign(g, {phase:PLAY, t:75 + Math.floor(Math.random() * 126), step:0, calm:10}); say('Wait for a match') }
+function point(who, early) {
+  g.who = who; g.score[who]++
+  const name = ['Near', 'Far'][who], loser = ['Near', 'Far'][1 - who]
+  if (g.score[who] === 3) { g.phase = WON; g.t = 200; say(`${name} wins ${g.score[who]}-${g.score[1 - who]}!${early ? ` ${loser} pressed too early.` : ''}`) }
+  else { g.phase = POINT; g.t = 50; say(early ? `${loser} pressed too early. Point to ${name}.` : `Point to ${name}!`) }
+}
+function rules(press) {
+  const play = g.phase === PLAY
+  if (g.calm) { g.calm--; press = 0 }
+  if (press === 3) press = when[0] < when[1] ? 1 : when[0] > when[1] ? 2 : 0
+  if (press) { point((press >> 1) ^ (play ? 1 : 0), play); return }
+  if (!g.step) { g.step = 30; for (let i = 0; i < (play ? 6 : 4); i++) g.col[i] = other(i, i === 5 ? 4 : i) }
+  g.step--
+  if (g.t) return
+  if (play) { g.col[4] = g.col[5] = other(4, 5); g.phase = MATCH; g.t = 45 } else nextRound()
+}
+function colour(i) {
+  const win = NEAR + g.who
+  if (g.phase === OFF) return i === 0 ? WHITE : DARK
+  if (g.phase === COUNT) return i * 30 < g.t ? WHITE : DARK
+  if (g.phase === WON) return !g.t || calmMotion.matches || ((g.t >> 3) + i) & 1 ? win : DARK
+  if (i < g.score[1]) return FAR
+  if (i < 4 && 3 - i < g.score[0]) return NEAR
+  if (g.phase !== POINT) return g.col[i]
+  return i === win ? win : DARK
+}
+function tick() {
+  const press = (fresh[0] ? 1 : 0) | (fresh[1] ? 2 : 0), both = down[0] && down[1]
+  fresh = [false, false]
+  if (g.phase === OFF) {
+    g.hold = both ? g.hold + 1 : 0
+    if (g.hold >= 150) begin()
+    return
+  }
+  if (press) g.idle = 0
+  if (++g.idle > 3000) { stop('Stopped after a minute without a press.'); return }
+  if (g.t) g.t--
+  if (!g.t && (g.phase === COUNT || g.phase === POINT)) nextRound()
+  if (g.phase === PLAY || g.phase === MATCH) rules(press)
+  else if (g.phase === WON && !g.t && both) begin()
+}
+
+// ---- screen
+let said = ''
+function say(s) { if (s !== said) $('say').textContent = said = s }
+function draw() {
+  for (let i = 0; i < 6; i++) light(i, colour(i))
+  $('nearScore').textContent = g.score[0]; $('farScore').textContent = g.score[1]
+  $('go').hidden = g.phase !== OFF && g.phase !== WON
+  $('go').textContent = g.phase === WON ? 'Rematch' : 'Start'
+  $('stop').hidden = g.phase === OFF
+}
+let last = performance.now(), late = 0
+function frame(now) {
+  late = Math.min(late + now - last, 200); last = now             // a hidden tab pauses the game
+  let moved = false
+  while (late >= 20) { late -= 20; tick(); moved = true }
+  if (moved) draw()
+  requestAnimationFrame(frame)
+}
+
+// ---- fingers and keys
+const caps = [$('near'), $('far')], held = [new Set(), new Set()]
+function press(k, by, at) { if (!held[k].size) { down[k] = fresh[k] = true; when[k] = at; caps[k].classList.add('down') } held[k].add(by) }
+function release(by) { for (const k of [0, 1]) if (held[k].delete(by) && !held[k].size) { down[k] = false; caps[k].classList.remove('down') } }
+caps.forEach((c, k) => c.addEventListener('pointerdown', e => { e.preventDefault(); if (c.hasPointerCapture?.(e.pointerId)) c.releasePointerCapture(e.pointerId); press(k, 'p' + e.pointerId, e.timeStamp) }))
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => release('p' + e.pointerId))
+addEventListener('blur', () => [...held[0], ...held[1]].forEach(release))
+$('side').addEventListener('pointerdown', () => { if (g.phase !== OFF) stop() })
+document.querySelector('svg').addEventListener('contextmenu', e => e.preventDefault())
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+  const k = e.code === 'KeyJ' ? 0 : e.code === 'KeyF' ? 1 : -1, el = document.activeElement
+  if (k >= 0) press(k, e.code, e.timeStamp)
+  else if (e.code === 'Escape' && g.phase !== OFF) stop()
+  else if (e.code === 'Space' || e.code === 'Enter') {
+    const c = caps.indexOf(el)
+    if (c >= 0) { e.preventDefault(); press(c, e.code, e.timeStamp) } else if (el === $('side')) { e.preventDefault(); if (g.phase !== OFF) stop() }
+  }
+})
+addEventListener('keyup', e => release(e.code))
+$('go').addEventListener('click', () => { begin(); $('go').blur() })
+$('stop').addEventListener('click', () => stop())
+draw(); requestAnimationFrame(frame)
+}
+</script>
+</html>
