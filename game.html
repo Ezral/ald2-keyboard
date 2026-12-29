@@ -106,22 +106,23 @@ function light(i, c) {
 const other = () => { let c; do c = [0, 1, 2, 3, FAR][Math.floor(Math.random() * 5)]; while (g.col.includes(c)); return c }
 function begin() { Object.assign(g, {phase:COUNT, t:90, idle:0, hold:0, score:[0, 0]}); say('Get ready...') }
 function stop(text) { g.phase = OFF; g.hold = 0; say(text || 'Hold both keycaps for 3 seconds, or tap Start.') }
-function nextRound() { Object.assign(g, {phase:PLAY, t:75 + Math.floor(Math.random() * 126), step:0, calm:10}); say('Wait for a match') }
+function nextRound() { Object.assign(g, {phase:PLAY, t:90 + Math.floor(Math.random() * 4) * 30, step:0, calm:10}); say('Wait for a match') }
 function point(who, early) {
   g.who = who; g.score[who]++
   const name = ['Near', 'Far'][who], loser = ['Near', 'Far'][1 - who]
   if (g.score[who] === 3) { g.phase = WON; g.t = 200; say(`${name} wins ${g.score[who]}-${g.score[1 - who]}!${early ? ` ${loser} pressed too early.` : ''}`) }
-  else { g.phase = POINT; g.t = 50; say(early ? `${loser} pressed too early. Point to ${name}.` : `Point to ${name}!`) }
+  else { g.phase = POINT; g.t = 100; say(early ? `${loser} pressed too early. Point to ${name}.` : `Point to ${name}!`) }
 }
 function rules(press) {
   const play = g.phase === PLAY
   if (g.calm) { g.calm--; press = 0 }
   if (press === 3) press = when[0] < when[1] ? 1 : when[0] > when[1] ? 2 : 0
   if (press) { point((press >> 1) ^ (play ? 1 : 0), play); return }
-  if (play && !g.step) { g.step = 30; g.col[1] = other(); g.col[0] = other() }   // 1: keycaps, 0: lights
+  if (!play) return
+  if (!g.step) { g.step = 30; g.col[1] = other(); g.col[0] = other() }   // 1: keycaps, 0: lights
   g.step--
   if (g.t) return
-  if (play) { g.col.fill(other()); g.phase = MATCH; g.t = 45 } else nextRound()
+  g.col.fill(other()); g.phase = MATCH; g.t = 30
 }
 function colour(i) {
   const win = NEAR + g.who
@@ -144,7 +145,7 @@ function tick() {
   if (press) g.idle = 0
   if (++g.idle > 3000) { stop('Stopped after a minute without a press.'); return }
   if (g.t) g.t--
-  if (!g.t && (g.phase === COUNT || g.phase === POINT)) nextRound()
+  if (!g.t && g.phase !== PLAY && g.phase !== WON) nextRound()
   if (g.phase === PLAY || g.phase === MATCH) rules(press)
   else if (g.phase === WON && !g.t && both) begin()
 }
